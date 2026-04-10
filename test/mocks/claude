@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Mock claude CLI for testing
+
+case "$1" in
+  login)
+    echo "Mock login successful"
+    exit 0
+    ;;
+  auth)
+    if [[ "${2:-}" == "status" ]]; then
+      echo '{"loggedIn": false, "authMethod": "none", "apiProvider": "firstParty"}'
+      exit 0
+    fi
+    ;;
+esac
+
+echo "Mock claude: $*"
+exit 0

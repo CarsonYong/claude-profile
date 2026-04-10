@@ -1,0 +1,49 @@
+#compdef claude-profile
+
+_claude_profile_profiles() {
+  local profiles_dir="${CLAUDE_PROFILES_DIR:-$HOME/.claude-profiles}"
+  local config_file="$profiles_dir/config.json"
+  if [[ -f "$config_file" ]]; then
+    local profiles
+    profiles=(${(f)"$(_CP_CONFIG="$config_file" python3 -c "
+import json, os
+with open(os.environ['_CP_CONFIG']) as f:
+    for p in json.load(f).get('profiles', []):
+        print(p)
+" 2>/dev/null)"})
+    _describe 'profile' profiles
+  fi
+}
+
+_claude_profile() {
+  local -a commands
+  commands=(
+    'add:Add a new profile'
+    'init:Set up current directory to use a profile'
+    'use:Launch Claude with a specific profile'
+    'list:List all profiles'
+    'status:Show which profile is active'
+    'default:Set the default profile'
+    'remove:Remove a profile'
+    'help:Show help'
+  )
+
+  _arguments -C \
+    '1:command:->command' \
+    '*::arg:->args'
+
+  case "$state" in
+    command)
+      _describe 'command' commands
+      ;;
+    args)
+      case "${words[1]}" in
+        init|use|default|remove|rm)
+          _claude_profile_profiles
+          ;;
+      esac
+      ;;
+  esac
+}
+
+_claude_profile "$@"

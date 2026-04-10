@@ -1,0 +1,6 @@
+.envrc
+.vscode/
+.claude/
+.DS_Store
+scripts/
+Formula/
